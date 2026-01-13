@@ -1,0 +1,85 @@
+#!/bin/bash
+
+# Function to print usage message
+function usage() {
+  echo "Usage: ./com [-D dir] -a architecture [-O optimization] files..."
+  echo "  -D (optional) Subdirectory to store compiled files (default: current)"
+  echo "  -a (optional) MCU architecture for native emitter"
+  echo "    e.g., x86, x64, armv6, armv6m, armv7m, armv7em, armv7emsp, armv7emdp, "
+  echo "          xtensa, xtensawin)"
+  echo "  -O (optional) Optimization level (e.g., -O0, -O2, -Os)"
+  echo "  files: List of Python files to compile"
+  exit 1
+}
+
+# Default values
+dir="."
+optimization="0"
+
+# Parse options and arguments
+while getopts ":D:a:O:" opt; do
+  case $opt in
+    D) dir="$OPTARG";;
+    a) architecture="$OPTARG";;
+    O) optimization="$OPTARG";;
+    \?) usage;;
+  esac
+done
+
+# Shift arguments to skip processed options
+shift $((OPTIND-1))
+
+# Check if required arguments are present
+#if [[ -z "$architecture" ]]; then
+#  echo "Error: Please provide an MCU architecture using the -a option."
+#  exit 1
+#fi
+
+# Check if files are provided
+if [[ $# -eq 0 ]]; then
+  echo "Error: Please provide Python files to compile."
+  exit 1
+fi
+
+# Loop through each file argument
+for file in "$@"
+do
+  # Check if the file exists
+  if [[ ! -f "$file" ]]; then
+    echo "Error: File '$file' does not exist."
+    continue
+  fi
+
+  # Get the base filename without the extension
+  base_name="${file%.*}"
+
+  # Construct output filename and path
+  output_file="$dir/$base_name.mpy"
+
+  # Build mpy-cross command
+  mpy_cmd="mpy-cross -o $output_file"
+
+  # Add optional optimization flag
+  if [[ -n "$optimization" ]]; then
+    mpy_cmd+=" -O$optimization"
+  fi
+
+  # Add architecture flag
+  if [[ -n "$architecture" ]]; then
+    mpy_cmd+=" -march=$architecture -X emit=native"
+  fi
+
+  # Add source file argument
+  mpy_cmd+=" $file"
+
+  # Execute the mpy-cross command and handle errors
+  if ! $mpy_cmd; then
+    echo "Error: Compilation of '$file' failed."
+    echo "$mpy_cmd"
+    exit 1
+  fi
+
+  echo "Compiled '$file' to '$output_file'"
+done
+
+
