@@ -53,7 +53,7 @@ Here is how `mpremote` stacks up against other popular MicroPython tools:
 
 ### mpremote vs. Thonny
 -   **mpremote (Pros):** CLI-based (faster for experienced users), scriptable, easy to integrate into CI/CD pipelines.
--   **Thonny (Pros):** GUI-based (beginner-friendly), built-in debugger, visual package manager, excellent for learning.
+-   **Thonny (Pros):** GUI-based (beginner-friendly), visual package manager, excellent for learning.
 -   **Verdict:** Use `Thonny` if you are a beginner or prefer a GUI. Use `mpremote` for advanced development, automation, and command-line preference.
 
 ### mpremote vs. Pymakr
